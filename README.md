@@ -24,3 +24,17 @@ The export maps case IDs to ordered `[service, status, event_id]` entries. Make 
 | Unique service with a specific failure signal | 7/8 | 7/8 | 7/8 | 0/3 |
 
 The more selective baseline still abstains on queue saturation because both the queue and worker emit specific failure signals. A dependency graph or richer timing data could help resolve that case. The eight synthetic cases illustrate scoring behavior. The reported numbers characterize these fixtures and do not estimate production performance.
+
+## Compare two runs
+
+Use the comparator to see which cases improved or regressed, even when the overall score stays flat. A case counts as passing when both its cause and evidence match the benchmark labels.
+
+Generate two example prediction files from the included heuristics:
+
+```sh
+python -c 'import json; from trace_eval import predict, last_failure; print(json.dumps(predict(last_failure)))' > baseline.json
+python -c 'import json; from trace_eval import predict, specific_signal; print(json.dumps(predict(specific_signal)))' > candidate.json
+python compare_runs.py baseline.json candidate.json --fail-on-regression
+```
+
+This example reports six improved cases and zero regressions. Swap the files to see the gate exit with status 1. Omit the flag to generate a report without gating the run.
